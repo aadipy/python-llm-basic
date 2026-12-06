@@ -14,20 +14,23 @@ if not api_key:
 
 client = OpenAI(api_key=api_key)
 
-def ask_ai(question):
+def ask_ai(conservation_history):
     response = client.responses.create(
         model = model,
-        input = question
+        input = conservation_history
     )
 
     return response.output_text
 
 def main():
+
+    conservation_history = []
     print("AI based application to test basic LLMs")
     print("Write exit to exit")
 
+
     while True:
-        question = input('Please enter your input')
+        question = input('Please enter your input').strip()
 
         if question.lower() == 'exit':
             print('Goodbye')
@@ -38,8 +41,18 @@ def main():
             continue
 
         try:
-            answer = ask_ai(question)
+            conservation_history.append({
+                "role": "user",
+                "content": question
+            })
+            answer = ask_ai(conservation_history)
+            conservation_history.append({
+                "role": "assistant",
+                "content": answer
+            })
+
             print(f'\n AI answer : {answer}')
+
         except Exception as e:
             print(f"API error : {e}")
 
