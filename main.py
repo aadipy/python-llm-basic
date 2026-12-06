@@ -14,9 +14,10 @@ if not api_key:
 
 client = OpenAI(api_key=api_key)
 
-def ask_ai(conservation_history):
+def ask_ai(conservation_history, SYSTEM_INSTRUCTION):
     response = client.responses.create(
         model = model,
+        instructions = SYSTEM_INSTRUCTION,
         input = conservation_history
     )
 
@@ -25,6 +26,15 @@ def ask_ai(conservation_history):
 def main():
 
     conservation_history = []
+    SYSTEM_INSTRUCTION = """
+        You are a senior software engineering assistant.
+
+        Rules:
+        1. Explain concepts clearly.
+        2. Provide practical examples.
+        3. Prefer Python examples when appropriate.
+        4. Use simple technical language.
+        """
     print("AI based application to test basic LLMs")
     print("Write exit to exit")
 
@@ -45,7 +55,7 @@ def main():
                 "role": "user",
                 "content": question
             })
-            answer = ask_ai(conservation_history)
+            answer = ask_ai(conservation_history, SYSTEM_INSTRUCTION)
             conservation_history.append({
                 "role": "assistant",
                 "content": answer
